@@ -423,6 +423,18 @@ FIGURAS = {
 }
 
 
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  (a partir daqui: layout v3 — fundo escuro/claro, logo centralizada) ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+import json
+import math
+import random
+from pathlib import Path
+
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║  PARTE 2 — FIGURAS (SVG gerado em Python; textos em inglês)          ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+
 def _n(v):
     """Formata número com no máx. 1 casa decimal, sem zeros sobrando."""
     return f"{v:.1f}".rstrip("0").rstrip(".")
@@ -571,195 +583,309 @@ def figura_atomo():
 </svg>'''
 
 
+def miniatura(nome, grande=False):
+    """Desenhos em traço branco para os cartões (fundo com o gradiente do site).
+    nome: "curva", "orbita", "cones", "rede", "onda" ou "pendulo"."""
+    if nome == "curva" and grande:
+        d = ("M52 112 L150 112 C166 112 170 252 182 252 C194 252 198 112 214 112 L372 112 "
+             "C386 112 390 168 400 168 C410 168 414 112 428 112 L526 112 L531 136 L551 136 L556 112 L624 112")
+        return f'''<svg viewBox="0 0 660 371" width="100%" height="100%" role="img" aria-label="Light curve of an eclipsing binary showing a primary eclipse, a secondary eclipse and a planet transit">
+<path d="M52 40 L52 304 L624 304" fill="none" stroke="#fff" stroke-opacity=".4"/>
+<path d="{d}" fill="none" stroke="#FFD98A" stroke-width="1.8"/>
+<path d="{d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 7" transform="translate(1 2.5)"/>
+<path d="{d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 9" transform="translate(4 -2)"/>
+<g font-family="Inter, sans-serif" font-size="14" fill="#fff" fill-opacity=".85">
+<text x="182" y="280" text-anchor="middle">primary eclipse</text><text x="400" y="196" text-anchor="middle">secondary eclipse</text>
+<text x="541" y="164" text-anchor="middle">planet transit</text><text x="624" y="332" text-anchor="end">time (days)</text>
+<text x="28" y="172" text-anchor="middle" transform="rotate(-90 28 172)">relative flux</text></g></svg>'''
+    w = 'width="78%" aria-hidden="true"'
+    if nome == "curva":
+        d = "M20 80 L104 80 C116 80 120 150 128 150 C136 150 140 80 152 80 L226 80 L231 102 L253 102 L258 80 L300 80"
+        return (f'<svg viewBox="0 0 320 200" {w}><path d="{d}" fill="none" stroke="#FFD98A" stroke-width="2"/>'
+                f'<path d="{d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.6" stroke-linecap="round" '
+                f'stroke-dasharray="0 7" transform="translate(1 2)"/></svg>')
+    if nome == "orbita":
+        return (f'<svg viewBox="0 0 320 200" {w}><ellipse cx="160" cy="100" rx="122" ry="36" fill="none" stroke="#fff" '
+                'stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="4 5" transform="rotate(-10 160 100)"/>'
+                '<circle cx="146" cy="100" r="15" fill="#FFD98A"/><circle cx="184" cy="100" r="8" fill="#FFB07A"/>'
+                '<circle cx="274" cy="80" r="7" fill="#8FB4FF"/></svg>')
+    if nome == "cones":
+        return (f'<svg viewBox="0 0 320 200" {w}><g fill="none" stroke="#fff" stroke-width="2">'
+                '<path d="M112 34 L160 100 L208 34"/><ellipse cx="160" cy="34" rx="48" ry="10"/>'
+                '<path d="M112 166 L160 100 L208 166"/><ellipse cx="160" cy="166" rx="48" ry="10"/></g>'
+                '<path d="M66 100 L254 100" stroke="#FFD98A" stroke-width="2" stroke-dasharray="6 5"/>'
+                '<circle cx="160" cy="100" r="4" fill="#fff"/></svg>')
+    if nome == "rede":
+        r = 28
+        hx = r * math.sqrt(3) / 2
+        centros = [(160 - 2 * hx, 100), (160, 100), (160 + 2 * hx, 100), (160 - hx, 100 - 1.5 * r),
+                   (160 + hx, 100 - 1.5 * r), (160 - hx, 100 + 1.5 * r), (160 + hx, 100 + 1.5 * r)]
+        d, sitios = "", set()
+        for cx, cy in centros:
+            vs = [(cx + r * math.cos(math.radians(90 + 60 * k)), cy - r * math.sin(math.radians(90 + 60 * k))) for k in range(6)]
+            d += "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in vs) + " Z "
+            for k, (x, y) in enumerate(vs):
+                sitios.add((round(x, 1), round(y, 1), k % 2))
+        pontos = "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{"#fff" if k == 0 else "#8FB4FF"}"/>' for x, y, k in sorted(sitios))
+        pontos += "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#FFD98A"/>' for x, y in centros)
+        return f'<svg viewBox="0 0 320 200" {w}><path d="{d.strip()}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>{pontos}</svg>'
+    if nome == "pendulo":
+        return (f'<svg viewBox="0 0 320 200" {w}><path d="M120 28 L200 28" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>'
+                '<path d="M160 30 L160 178" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>'
+                '<path d="M118 164 A140 140 0 0 0 202 164" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>'
+                '<path d="M160 30 L203 160" stroke="#fff" stroke-width="2"/><circle cx="203" cy="160" r="13" fill="#8FB4FF"/></svg>')
+    # "onda" (padrão)
+    pts = " L".join(f"{x} {100 + 55 * math.exp(-((x - 160) / 60) ** 2) * math.sin(2 * math.pi * x / 40):.1f}" for x in range(20, 301, 4))
+    return (f'<svg viewBox="0 0 320 200" {w}><path d="M20 100 L300 100" stroke="#fff" stroke-opacity=".3"/>'
+            f'<path d="M{pts}" fill="none" stroke="#fff" stroke-width="2"/></svg>')
+
+
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  PARTE 3 — MONTAGEM DO HTML  (normalmente não precisa mexer)         ║
 # ╚══════════════════════════════════════════════════════════════════════╝
+#
+# Opções novas (todas opcionais; se quiser, crie-as na PARTE 1):
+#   SITE["tema_padrao"]  = "escuro" ou "claro"         (padrão: "escuro")
+#   DESTAQUE = {"pagina": "astrofisica", "item": 0}    → qual item vai no destaque grande
+#              (padrão: o primeiro item que tem subpágina; senão, o primeiro do site)
+#   Em qualquer página:  "cor": {"escuro": "#8FB4FF", "claro": "#2B5FD9"}
+#   Em qualquer item:    "figura": "curva" | "orbita" | "cones" | "rede" | "onda" | "pendulo"
+
+UI_PADRAO = {
+    "inicio": {"pt": "Início", "en": "Home"},
+    "contato": {"pt": "Contato", "en": "Contact"},
+    "navegacao": {"pt": "Navegação", "en": "Navigation"},
+    "novidades": {"pt": "Novidades", "en": "News"},
+    "enviar_email": {"pt": "Enviar e-mail", "en": "Send e-mail"},
+    "email": {"pt": "e-mail", "en": "e-mail"},
+    "abrir": {"pt": "Abrir", "en": "Open"},
+    "voltar": {"pt": "Voltar para", "en": "Back to"},
+    "ver_tudo": {"pt": "Ver tudo", "en": "See all"},
+    "sobre": {"pt": "Sobre nós", "en": "About us"},
+    "tema_claro": {"pt": "Tema claro", "en": "Light theme"},
+    "tema_escuro": {"pt": "Tema escuro", "en": "Dark theme"},
+    "buscar": {"pt": "Buscar", "en": "Search"},
+    "menu": {"pt": "Menu", "en": "Menu"},
+}
+UI = {**UI_PADRAO, **globals().get("UI", {})}
+
+# cores de cada área, na ordem das PAGINAS (escuro, claro)
+CORES_AREAS = [("#C9B2F2", "#6B35C0"), ("#FFD98A", "#8A5A00"), ("#8FB4FF", "#2B5FD9"),
+               ("#8EE3BF", "#1E6B3A"), ("#FFB59E", "#A63D1E"), ("#9EE6F0", "#0E6B78")]
+FIGURAS_AREAS = [("onda", "pendulo"), ("rede", "cones"), ("curva", "orbita"), ("pendulo", "curva"),
+                 ("onda", "rede"), ("orbita", "cones")]
 
 CSS = """
 :root {
-  color-scheme: light;
-  --roxo-escuro: %(roxo_escuro)s; --roxo-medio: %(roxo_medio)s; --roxo-claro: %(roxo_claro)s;
-  --azul-escuro: %(azul_escuro)s; --azul-medio: %(azul_medio)s;
-  --fundo: %(fundo)s; --fundo-suave: %(fundo_suave)s;
-  --texto: %(texto)s; --texto-suave: %(texto_suave)s; --borda: %(borda)s;
+  color-scheme: dark;
+  --bg: #0F0B1E; --sup: #17112C; --ink: #EEEAF8; --muted: #A9A0C4; --rule: #2C2448; --link: #C9B2F2;
   --grad: linear-gradient(140deg, %(grad_inicio)s 0%%, %(grad_fim)s 100%%);
   --serif: 'Source Serif 4', Georgia, serif;
 }
+html[data-tema="claro"] {
+  color-scheme: light;
+  --bg: %(fundo)s; --sup: %(fundo_suave)s; --ink: %(texto)s; --muted: %(texto_suave)s; --rule: %(borda)s; --link: %(roxo_medio)s;
+}
+.area { --a: var(--a-esc); }
+html[data-tema="claro"] .area { --a: var(--a-cla); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 * { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
-body { font-family: 'Inter', system-ui, sans-serif; font-size: 16.5px; background: var(--fundo); color: var(--texto); line-height: 1.65; overflow-x: clip; }
-a { color: var(--roxo-medio); text-underline-offset: 3px; }
-a:hover { color: var(--azul-medio); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--azul-medio); outline-offset: 3px; border-radius: 4px; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2rem); }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; color: var(--roxo-escuro); }
+body { font-family: 'Inter', system-ui, sans-serif; font-size: 16px; background: var(--bg); color: var(--ink); line-height: 1.6; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--link); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 1.5rem); }
+.serif, h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+.muted { color: var(--muted); }
 
-/* barra do topo */
-.topo { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda); }
-.topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.marca { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--roxo-escuro); font-family: var(--serif); font-weight: 600; font-size: 1.08rem; }
-.marca svg { width: 26px; height: 26px; flex-shrink: 0; }
-.marca span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.menu-btn { display: flex; align-items: center; gap: 0.45rem; font: inherit; font-size: 0.92rem; font-weight: 500; color: var(--texto); background: none; border: 1px solid transparent; border-radius: 999px; padding: 0.45rem 0.6rem 0.45rem 0.9rem; min-height: 44px; cursor: pointer; }
-.menu-btn:hover { background: var(--fundo-suave); border-color: var(--borda); }
-.menu-btn svg { width: 22px; height: 22px; }
+/* idioma e tema */
+html[lang="en"] [data-l="pt"], html:not([lang="en"]) [data-l="en"] { display: none !important; }
+html[data-tema="claro"] .so-escuro, html:not([data-tema="claro"]) .so-claro { display: none !important; }
 
-/* menu lateral (gaveta à direita) */
-.cortina { position: fixed; inset: 0; background: rgba(20, 10, 45, 0.35); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 60; }
-.cortina.aberta { opacity: 1; pointer-events: auto; }
-.gaveta { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(320px, 86vw); background: var(--fundo); transform: translateX(100%%); visibility: hidden; transition: transform 0.28s ease, visibility 0s linear 0.28s; display: flex; flex-direction: column; padding: 1rem 1.25rem 1.5rem; overflow-y: auto; }
-.gaveta.aberta { transform: none; visibility: visible; transition: transform 0.28s ease; box-shadow: -12px 0 40px rgba(20, 10, 45, 0.18); }
-.gaveta-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-.gaveta-topo span { font-size: 0.85rem; color: var(--texto-suave); }
-.fechar { font: inherit; font-size: 1.6rem; line-height: 1; background: none; border: 0; width: 44px; height: 44px; border-radius: 50%%; cursor: pointer; color: var(--texto); }
-.fechar:hover { background: var(--fundo-suave); }
-.menu-links { display: flex; flex-direction: column; }
-.menu-links a { display: block; padding: 0.8rem 0.75rem; border-radius: 8px; text-decoration: none; color: var(--texto); font-size: 1.02rem; border-left: 3px solid transparent; }
-.menu-links a:hover { background: var(--fundo-suave); color: var(--roxo-medio); }
-.menu-links a.atual { color: var(--roxo-medio); font-weight: 600; border-left-color: var(--roxo-medio); background: var(--fundo-suave); }
-.menu-sep { height: 1px; background: var(--borda); margin: 0.6rem 0.75rem; }
-.gaveta-rodape { margin-top: auto; padding: 1.25rem 0.75rem 0; font-size: 0.85rem; color: var(--texto-suave); }
-
-/* cabeçalho com figura (só no Início) */
-.hero-wrap { background: var(--grad); color: #fff; padding: 2.5rem 1.5rem 3.25rem; text-align: center; position: relative; overflow: hidden; }
-.hero-wrap::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255,255,255,0.20) 1px, transparent 1px), radial-gradient(circle, rgba(255,255,255,0.10) 1.5px, transparent 1.5px); background-size: 42px 42px, 73px 73px; background-position: 0 0, 21px 21px; }
-body:not([data-view="inicio"]) .hero-wrap { display: none; }
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 2.5vw, 2.5rem); max-width: 1240px; margin: 0 auto; }
-.hero.sem-figuras { grid-template-columns: minmax(0, 1fr); }
-.hero-arte { display: block; width: 100%%; max-width: 400px; height: auto; justify-self: center; filter: drop-shadow(0 8px 24px rgba(10, 4, 40, 0.35)); }
-.hero-arte .eq { font-family: var(--serif); font-style: italic; font-size: 15px; fill: #fff; fill-opacity: 0.72; }
-.atomo { display: block; width: 72px; height: 72px; margin: 0 auto 0.9rem; }
-.header-label { font-size: 0.85rem; opacity: 0.7; margin-bottom: 0.5rem; }
-.site-title { font-family: var(--serif); color: #fff; font-size: clamp(1.9rem, 4.6vw, 2.9rem); line-height: 1.1; margin-bottom: 0.7rem; text-wrap: balance; }
-.header-authors { font-size: 1rem; opacity: 0.9; }
-.header-inst { font-size: 0.85rem; opacity: 0.65; }
-.onda { position: absolute; left: 0; right: 0; bottom: 4px; width: 100%%; height: 46px; pointer-events: none; }
-.onda path { fill: none; stroke: #fff; stroke-opacity: 0.32; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-@media (max-width: 900px) {
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .hero .header-content { grid-column: 1 / -1; order: -1; }
+/* topo: logo no centro */
+.topo { border-bottom: 1px solid var(--rule); }
+.mast { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding-top: 14px; }
+.mast-esq, .mast-dir { display: flex; align-items: center; gap: 8px; }
+.mast-dir { justify-content: flex-end; }
+.marca { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.marca svg { width: 40px; height: 40px; flex-shrink: 0; }
+.marca span { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); font-weight: 600; line-height: 1; white-space: nowrap; }
+.pilula { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.pilula:hover { border-color: var(--link); }
+.pilula svg { width: 18px; height: 18px; }
+.redondo { width: 44px; padding: 0; justify-content: center; }
+.idioma { display: flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.idioma button { border: 0; height: 42px; padding: 0 12px; font: inherit; font-size: 13px; background: transparent; color: var(--ink); cursor: pointer; }
+.idioma button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.secoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; margin-top: 14px; border-top: 1px solid var(--rule); font-size: 14.5px; font-weight: 500; }
+.secoes a { text-decoration: none; padding: 12px 0; border-bottom: 2px solid transparent; }
+.secoes a.atual { border-bottom-color: var(--ink); }
+@media (max-width: 700px) {
+  .mast { grid-template-columns: auto auto; }
+  .marca { grid-column: 1 / -1; order: -1; justify-self: center; }
+  .pilula .rotulo { display: none; }
+  .pilula { padding: 0 12px; }
 }
 
-/* páginas */
+/* menu lateral (três pontinhos) */
+.cortina { position: fixed; inset: 0; background: rgba(8, 4, 20, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 60; }
+.cortina.aberta { opacity: 1; pointer-events: auto; }
+.gaveta { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(320px, 86vw); background: var(--sup); color: var(--ink); transform: translateX(100%%); visibility: hidden; transition: transform 0.28s ease, visibility 0s linear 0.28s; display: flex; flex-direction: column; padding: 1rem 1.25rem 1.5rem; overflow-y: auto; }
+.gaveta.aberta { transform: none; visibility: visible; transition: transform 0.28s ease; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35); }
+.gaveta-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 13px; color: var(--muted); }
+.fechar { font: inherit; font-size: 1.6rem; line-height: 1; background: none; border: 0; width: 44px; height: 44px; border-radius: 50%%; cursor: pointer; color: var(--ink); }
+.menu-links { display: flex; flex-direction: column; }
+.menu-links a { display: block; padding: 0.75rem 0.6rem; border-radius: 8px; text-decoration: none; font-size: 1.05rem; }
+.menu-links a:hover { background: var(--bg); }
+.menu-links a.atual { font-weight: 600; color: var(--link); }
+.menu-sep { height: 1px; background: var(--rule); margin: 0.5rem 0.6rem; }
+.gaveta-rodape { margin-top: auto; padding: 1.25rem 0.6rem 0; font-size: 0.85rem; color: var(--muted); }
+
+/* faixa de apresentação com as figuras (igual nos dois temas) */
+.faixa { position: relative; overflow: hidden; color: #fff; background-color: %(grad_inicio)s;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.18) 1px, transparent 1px), radial-gradient(circle, rgba(255,255,255,0.09) 1.5px, transparent 1.5px), var(--grad);
+  background-size: 42px 42px, 73px 73px, 100%% 100%%; background-position: 0 0, 21px 21px, 0 0; }
+.faixa-grade { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 40px; padding-top: 28px; padding-bottom: 52px; }
+.faixa-fig { flex: 1 1 240px; max-width: 330px; }
+.hero-arte { display: block; width: 100%%; height: auto; filter: drop-shadow(0 8px 24px rgba(10, 4, 40, 0.35)); }
+.hero-arte .eq { font-family: var(--serif); font-style: italic; font-size: 15px; fill: #fff; fill-opacity: 0.75; }
+.faixa-texto { flex: 2 1 360px; max-width: 540px; text-align: center; }
+.faixa-texto .rot { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 10px; }
+.faixa-texto .apres { font-family: var(--serif); font-size: clamp(20px, 2.2vw, 25px); line-height: 1.4; text-wrap: balance; }
+.faixa-texto .inst { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,0.72); }
+.atomo { display: block; width: 56px; height: 56px; margin: 0 auto 10px; }
+@media (max-width: 600px) {
+  .faixa-texto { order: -1; flex-basis: 100%%; }
+  .faixa-fig { flex: 1 1 40%%; max-width: 48%%; }
+  .faixa-grade { gap: 12px 12px; padding-bottom: 44px; }
+}
+.onda { position: absolute; left: 0; right: 0; bottom: 4px; width: 100%%; height: 40px; pointer-events: none; }
+.onda path { fill: none; stroke: #fff; stroke-opacity: 0.3; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* cartões */
+.thumb { aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: var(--grad); display: flex; align-items: center; justify-content: center; }
+.cartao { display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
+.cartao:hover h3 { color: var(--link); }
+.cartao .rot { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--a); }
+.cartao h3 { font-size: 21px; line-height: 1.25; }
+.cartao .resumo { font-family: var(--serif); font-size: 16.5px; line-height: 1.45; color: var(--muted); }
+.cartao .por { font-size: 13.5px; color: var(--muted); }
+
+/* destaques em três colunas */
+.tres { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); padding-top: 40px; padding-bottom: 56px; }
+.tres > .col-esq { padding-right: 28px; display: flex; flex-direction: column; gap: 28px; }
+.tres > .col-meio { border-left: 1px solid var(--rule); padding: 0 28px; text-align: center; }
+.tres > .col-dir { border-left: 1px solid var(--rule); padding-left: 28px; }
+.col-meio .cartao { gap: 12px; }
+.col-meio h3 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; text-wrap: balance; }
+.col-meio .resumo { font-size: 19px; max-width: 48ch; margin: 0 auto; }
+.feed { list-style: none; margin-top: 10px; }
+.feed li { padding: 14px 0; border-top: 1px solid var(--rule); }
+.feed time { display: block; font-size: 12.5px; font-weight: 600; color: var(--link); }
+.feed p { font-family: var(--serif); font-size: 17px; line-height: 1.4; }
+@media (max-width: 900px) {
+  .tres { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .tres > * { border-left: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+}
+
+/* blocos por área na página inicial */
+.bloco { padding-bottom: 56px; }
+.bloco-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; border-top: 1px solid var(--ink); padding-top: 14px; margin-bottom: 22px; }
+.bloco-topo h2 { font-size: 30px; color: var(--a); }
+.bloco-topo a { font-size: 14px; font-weight: 500; text-decoration: none; color: var(--muted); padding: 10px 0; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 32px; }
+
+/* sobre nós */
+.sobre { background: var(--sup); border-top: 1px solid var(--rule); text-align: center; }
+.sobre .wrap { max-width: 1000px; padding-top: 56px; padding-bottom: 56px; }
+.sobre h2 { font-size: 30px; }
+.sobre .txt { max-width: 62ch; margin: 14px auto 0; font-family: var(--serif); font-size: 18px; color: var(--muted); }
+.autores { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 36px; margin-top: 32px; }
+.foto { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%%; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; }
+.autor h3 { font-size: 21px; }
+.autor p { max-width: 38ch; margin: 4px auto 0; color: var(--muted); }
+.autor .links { margin-top: 10px; font-size: 14px; }
+.autor .links a { color: var(--link); }
+
+/* páginas internas */
 .view { display: none; }
 .view.ativa { display: block; animation: surge 0.3s ease both; }
 @keyframes surge { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* início */
-.inicio-grade { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); padding-top: clamp(2.25rem, 5vw, 3.5rem); }
-.sobre h2 { font-size: clamp(1.6rem, 3vw, 2.05rem); margin-bottom: 1rem; }
-.sobre p { margin-bottom: 1rem; max-width: 64ch; }
-.sobre .lead { font-size: 1.12rem; }
-.sobre p:not(.lead) { color: var(--texto-suave); }
-.autores { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.75rem; }
-.autor { display: flex; gap: 0.9rem; align-items: flex-start; }
-.foto { flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%%; background: var(--grad); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-size: 1.5rem; }
-.autor h3 { font-size: 1.05rem; color: var(--texto); margin-bottom: 0.1rem; }
-.autor p { font-size: 0.88rem; color: var(--texto-suave); line-height: 1.5; margin: 0; }
-.autor .links { margin-top: 0.3rem; font-size: 0.85rem; }
-.novidades { background: var(--fundo-suave); border-radius: 14px; padding: 1.5rem 1.5rem 1.25rem; align-self: start; }
-.novidades h2 { font-size: 1.35rem; margin-bottom: 0.25rem; }
-.novidades .sub { font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 0.9rem; }
-.feed { list-style: none; }
-.feed li { position: relative; padding: 0 0 1.05rem 1.2rem; border-left: 2px solid var(--borda); margin-left: 0.3rem; }
-.feed li:last-child { padding-bottom: 0.2rem; }
-.feed li::before { content: ''; position: absolute; left: -7px; top: 0.45rem; width: 12px; height: 12px; border-radius: 50%%; background: var(--fundo); border: 2px solid var(--roxo-medio); }
-.feed li:first-child::before { background: var(--roxo-medio); }
-.feed time { display: block; font-size: 0.8rem; font-weight: 600; color: var(--roxo-medio); white-space: nowrap; }
-.feed p { font-size: 0.93rem; line-height: 1.5; }
-.comece { padding-top: clamp(2.5rem, 5vw, 3.75rem); }
-.comece h2 { font-size: 1.45rem; margin-bottom: 1rem; }
-.areas { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 2rem; }
-.areas a { display: block; padding: 1rem 0; border-top: 1px solid var(--borda); text-decoration: none; color: var(--texto); }
-.areas a strong { display: block; font-family: var(--serif); font-size: 1.12rem; color: var(--roxo-escuro); }
-.areas a strong::after { content: ' →'; color: var(--roxo-claro); }
-.areas a:hover strong { color: var(--azul-medio); }
-.areas a span { font-size: 0.9rem; color: var(--texto-suave); }
-@media (max-width: 820px) { .inicio-grade { grid-template-columns: minmax(0, 1fr); } }
-
-/* páginas internas */
-.pag-topo { background: var(--fundo-suave); border-bottom: 1px solid var(--borda); padding: clamp(1.75rem, 4vw, 2.75rem) 0 clamp(1.5rem, 3vw, 2.25rem); }
-.migalha { font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 0.4rem; }
-.pag-topo h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
-.pag-topo p.lead { max-width: 66ch; color: var(--texto-suave); font-size: 1.05rem; }
+.pag-topo { border-bottom: 1px solid var(--rule); padding: clamp(1.75rem, 4vw, 3rem) 0 clamp(1.5rem, 3vw, 2.25rem); text-align: center; }
+.migalha { font-size: 13px; color: var(--muted); margin-bottom: 0.5rem; }
+.migalha a { color: var(--link); }
+.pag-topo h1 { font-size: clamp(2rem, 4.5vw, 3rem); color: var(--a); margin-bottom: 0.6rem; }
+.pag-topo .lead { max-width: 62ch; margin: 0 auto; color: var(--muted); font-family: var(--serif); font-size: 1.15rem; }
 .pag-corpo { padding-top: clamp(1.75rem, 4vw, 2.5rem); }
-.pag-corpo > * { max-width: 820px; }
-.pag-corpo > .contato-grade { max-width: none; }
-.pag-corpo h2 { font-size: 1.3rem; margin: 2rem 0 0.4rem; }
+.pag-corpo > * { max-width: 820px; margin-left: auto; margin-right: auto; }
+.pag-corpo > .contato-grade { max-width: 900px; }
+.pag-corpo h2 { font-size: 1.4rem; margin: 2rem auto 0.4rem; color: var(--a); }
 .pag-corpo h2:first-child { margin-top: 0; }
 .lista { list-style: none; }
-.lista li { padding: 1.05rem 0; border-bottom: 1px solid var(--borda); }
-.rotulo { display: inline-block; font-size: 0.78rem; font-weight: 600; color: var(--azul-medio); margin-bottom: 0.15rem; }
-.lista .tit { display: block; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; color: var(--texto); text-decoration: none; }
-a.tit:hover { color: var(--roxo-medio); text-decoration: underline; }
-.lista p { font-size: 0.93rem; color: var(--texto-suave); }
+.lista li { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.rotulo { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--a); margin-bottom: 0.15rem; }
+.lista .tit { display: block; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+.lista .tit a { text-decoration: none; }
+.lista .tit a:hover { color: var(--link); text-decoration: underline; }
+.lista p { font-family: var(--serif); font-size: 1.02rem; color: var(--muted); }
+.abrir { white-space: nowrap; font-family: 'Inter', system-ui, sans-serif; font-size: 0.9rem; font-weight: 500; color: var(--link); }
 .pubs { list-style: none; counter-reset: pub; }
-.pubs li { position: relative; padding: 1.05rem 0 1.05rem 2.4rem; border-bottom: 1px solid var(--borda); counter-increment: pub; }
-.pubs li::before { content: '[' counter(pub) ']'; position: absolute; left: 0; top: 1.1rem; font-size: 0.85rem; color: var(--texto-suave); }
-.pub-tit { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
+.pubs li { position: relative; padding: 1.1rem 0 1.1rem 2.4rem; border-bottom: 1px solid var(--rule); counter-increment: pub; }
+.pubs li::before { content: '[' counter(pub) ']'; position: absolute; left: 0; top: 1.2rem; font-size: 0.85rem; color: var(--muted); }
+.pub-tit { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
 .pub-aut { font-size: 0.92rem; }
-.pub-ref { font-size: 0.9rem; color: var(--texto-suave); }
-.pub-links { margin-top: 0.3rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.pub-links a { text-decoration: none; border: 1px solid var(--borda); border-radius: 999px; padding: 0.1rem 0.7rem; }
-.pub-links a:hover { border-color: var(--roxo-claro); background: var(--fundo-suave); }
+.pub-ref { font-size: 0.9rem; color: var(--muted); }
+.pub-links { margin-top: 0.35rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pub-links a { text-decoration: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.1rem 0.7rem; }
+.pub-links a:hover { border-color: var(--link); }
 .estado { display: inline-block; font-family: 'Inter', system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.6rem; border-radius: 999px; background: #FFF4D9; color: #7A5200; vertical-align: 2px; margin-left: 0.35rem; white-space: nowrap; }
 .estado.verde { background: #E3F4EA; color: #1E6B3A; }
-.contato-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
-.contato-card { border: 1px solid var(--borda); border-radius: 14px; padding: 1.25rem 1.4rem; }
-.contato-card h2 { margin: 0 0 0.3rem; font-size: 1.15rem; }
-.contato-card p { font-size: 0.93rem; color: var(--texto-suave); }
-.contato-card .email { color: var(--texto); font-weight: 500; overflow-wrap: anywhere; }
-
-/* rodapé */
-footer { margin-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--borda); padding: 1.75rem 0 2.25rem; font-size: 0.86rem; color: var(--texto-suave); }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
-footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
-footer a { color: var(--texto-suave); }
-"""
-
-
-CSS_IDIOMA = """
-/* subpáginas e simulações */
-.abrir { white-space: nowrap; font-weight: 500; }
-.pag-corpo .texto { margin: 0.5rem 0 1rem; }
-.marcadores { margin: 0.5rem 0 1rem 1.2rem; }
+.pag-corpo .texto { margin: 0.5rem auto 1rem; font-family: var(--serif); font-size: 1.1rem; line-height: 1.7; }
+.marcadores { margin: 0.5rem auto 1rem; padding-left: 1.2rem; font-family: var(--serif); font-size: 1.08rem; }
 .marcadores li { margin-bottom: 0.4rem; }
 .voltar { margin-top: 2.5rem; font-size: 0.95rem; }
+.voltar a { color: var(--link); }
 .pag-topo h1 .estado { font-size: 0.8rem; vertical-align: 0.5em; }
-.sim { border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; background: var(--fundo); }
-.sim-tela { display: block; width: 100%; height: 320px; background: var(--fundo-suave); }
-.sim-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem 1.5rem; padding: 1rem 1.25rem 1.25rem; align-items: center; }
-.sim-controles label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; font-size: 0.9rem; color: var(--texto-suave); }
-.sim-controles input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--roxo-medio); min-height: 32px; }
-.sim-controles output { font-variant-numeric: tabular-nums; color: var(--texto); font-weight: 500; white-space: nowrap; }
-.sim-resultado { font-size: 0.95rem; }
-.sim-resultado strong { color: var(--roxo-medio); white-space: nowrap; }
-.sim-botao { justify-self: start; font: inherit; font-size: 0.9rem; border: 1px solid var(--borda); background: var(--fundo); border-radius: 999px; padding: 0.4rem 1.1rem; min-height: 40px; cursor: pointer; }
-.sim-botao:hover { border-color: var(--roxo-claro); color: var(--roxo-medio); }
-.lista .tit a { color: inherit; text-decoration: none; }
-.lista .tit a:hover { color: var(--roxo-medio); text-decoration: underline; }
+.contato-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+.contato-card { border: 1px solid var(--rule); border-radius: 12px; padding: 1.25rem 1.4rem; text-align: center; }
+.contato-card h2 { margin: 0 0 0.3rem; font-size: 1.2rem; color: var(--ink); }
+.contato-card p { font-size: 0.93rem; color: var(--muted); }
+.contato-card .email { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.contato-card a { color: var(--link); }
 
-/* idioma: mostra só os textos do idioma escolhido */
-html[lang="en"] [data-l="pt"], html:not([lang="en"]) [data-l="en"] { display: none !important; }
-.topo-acoes { display: flex; align-items: center; gap: 0.4rem; }
-.idioma { display: flex; border: 1px solid var(--borda); border-radius: 999px; padding: 3px; background: var(--fundo); }
-.idioma button { font: inherit; font-size: 0.82rem; font-weight: 500; color: var(--texto-suave); background: none; border: 0; border-radius: 999px; padding: 0.3rem 0.75rem; min-height: 36px; cursor: pointer; }
-.idioma button:hover { color: var(--roxo-medio); }
-.idioma button[aria-pressed="true"] { background: var(--roxo-medio); color: #fff; }
-.idioma .curto { display: none; }
-@media (max-width: 600px) {
-  .idioma .longo { display: none; }
-  .idioma .curto { display: inline; }
-  .idioma button { padding: 0.3rem 0.6rem; }
-  .menu-btn .rotulo-menu { display: none; }
-}
+/* simulações (a tela fica clara nos dois temas) */
+.sim { border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; background: var(--sup); }
+.sim-tela { display: block; width: 100%%; height: 320px; background: #F6F3FD; }
+.sim-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem 1.5rem; padding: 1rem 1.25rem 1.25rem; align-items: center; }
+.sim-controles label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; font-size: 0.9rem; color: var(--muted); }
+.sim-controles input[type=range] { grid-column: 1 / -1; width: 100%%; accent-color: var(--link); min-height: 32px; }
+.sim-controles output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.sim-resultado { font-size: 0.95rem; }
+.sim-resultado strong { color: var(--link); white-space: nowrap; }
+.sim-botao { justify-self: start; font: inherit; font-size: 0.9rem; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 999px; padding: 0.4rem 1.1rem; min-height: 40px; cursor: pointer; }
+
+/* rodapé */
+footer { border-top: 1px solid var(--rule); text-align: center; padding: 40px 0 32px; margin-top: 0; }
+footer .nome { font-family: var(--serif); font-size: 26px; font-weight: 600; }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+footer nav a { text-decoration: none; padding: 8px 0; }
+footer .lic { margin-top: 16px; font-size: 13px; color: var(--muted); }
 """
 
 JS = """
 {
+  // ── Tema (escuro / claro) ──
+  const raiz = document.documentElement;
+  document.getElementById('trocarTema').addEventListener('click', () => {
+    const novo = raiz.dataset.tema === 'claro' ? 'escuro' : 'claro';
+    raiz.dataset.tema = novo;
+    try { localStorage.setItem('tema', novo); } catch (e) {}
+  });
+
+  // Animações das figuras param se o sistema pedir menos movimento
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.hero-wrap svg').forEach(s => { try { s.pauseAnimations(); } catch (e) {} });
+    document.querySelectorAll('.faixa svg').forEach(s => { try { s.pauseAnimations(); } catch (e) {} });
   }
 
   // ── Idioma (Português / English) ──
@@ -767,7 +893,7 @@ JS = """
   const PADRAO = %(padrao)s;
   const botoesIdioma = document.querySelectorAll('.idioma button');
   const aplicarIdioma = (l) => {
-    document.documentElement.lang = l === 'en' ? 'en' : 'pt-BR';
+    raiz.lang = l === 'en' ? 'en' : 'pt-BR';
     botoesIdioma.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     document.title = TITULOS[l];
     document.querySelectorAll('[data-aria-pt]').forEach(el =>
@@ -809,7 +935,7 @@ JS = """
     views.forEach(v => v.classList.toggle('ativa', v === alvo));
     document.body.dataset.view = alvo.dataset.view;
     const doMenu = alvo.dataset.pai || alvo.dataset.view;
-    document.querySelectorAll('.menu-links a').forEach(a =>
+    document.querySelectorAll('.menu-links a, .secoes a').forEach(a =>
       a.classList.toggle('atual', a.getAttribute('href') === '#' + doMenu));
     fecharMenu(false);
     window.scrollTo(0, 0);
@@ -819,12 +945,18 @@ JS = """
 }
 """
 
-ICONE_ATOMO = ('<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#6B35C0" stroke-width="5">'
-               '<ellipse cx="40" cy="40" rx="34" ry="12"/><ellipse cx="40" cy="40" rx="34" ry="12" transform="rotate(60 40 40)"/>'
-               '<ellipse cx="40" cy="40" rx="34" ry="12" transform="rotate(120 40 40)"/></g>'
-               '<circle cx="40" cy="40" r="7" fill="#2B5FD9"/></svg>')
+ICONE_ATOMO = ('<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5">'
+               '<ellipse cx="40" cy="40" rx="35" ry="12"/><ellipse cx="40" cy="40" rx="35" ry="12" transform="rotate(60 40 40)"/>'
+               '<ellipse cx="40" cy="40" rx="35" ry="12" transform="rotate(120 40 40)"/></g>'
+               '<circle cx="40" cy="40" r="7" fill="#FFD98A"/></svg>')
 ICONE_PONTOS = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/>'
                 '<circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>')
+ICONE_BUSCA = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+               '<circle cx="11" cy="11" r="7"/><path d="M20 20 L16 16"/></svg>')
+ICONE_SOL = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/>'
+             '<path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
+ICONE_LUA = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+             '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>')
 
 
 def T(v):
@@ -839,7 +971,6 @@ def T(v):
 
 
 def texto_puro(v, idioma):
-    """Versão sem HTML de um texto bilíngue (para o título da aba do navegador)."""
     if isinstance(v, dict):
         return v.get(idioma, v.get("pt", ""))
     return v
@@ -848,6 +979,13 @@ def texto_puro(v, idioma):
 def nomes_autores():
     nomes = [T(a["nome"]) for a in AUTORES]
     return nomes[0] if len(nomes) == 1 else " &amp; ".join([", ".join(nomes[:-1]), nomes[-1]])
+
+
+def iniciais(autor):
+    if autor.get("inicial"):
+        return autor["inicial"]
+    nome = texto_puro(autor["nome"], "pt").strip("[] ")
+    return "".join(p[0] for p in nome.split()[:2]).upper() or "?"
 
 
 def links_perfil(autor, incluir_email=True):
@@ -869,17 +1007,119 @@ def selo(estado):
     return f' <span class="{classe}">{T(texto)}</span>'
 
 
+def estilo_area(i, pagina):
+    esc, cla = CORES_AREAS[i % len(CORES_AREAS)]
+    cor = pagina.get("cor")
+    if isinstance(cor, dict):
+        esc, cla = cor.get("escuro", esc), cor.get("claro", cla)
+    elif isinstance(cor, str):
+        esc = cla = cor
+    return f'class="area" style="--a-esc: {esc}; --a-cla: {cla}"'
+
+
+def coletar_subpaginas():
+    """Acha todos os itens com 'subpagina' → lista de (página-mãe, item)."""
+    achados = []
+    for p in PAGINAS:
+        for sec in p["secoes"]:
+            for it in sec.get("itens", []):
+                if it.get("subpagina"):
+                    achados.append((p, it))
+    return achados
+
+
+def cartoes_da_pagina(i, pagina):
+    """Transforma os itens de uma página em dados de cartão para a página inicial."""
+    figs = FIGURAS_AREAS[i % len(FIGURAS_AREAS)]
+    cartoes = []
+    for sec in pagina["secoes"]:
+        for it in sec.get("itens", []):
+            if it.get("subpagina"):
+                href = "#" + it["subpagina"]["id"]
+            elif it.get("link") and it["link"] != "#":
+                href = it["link"]
+            else:
+                href = "#" + pagina["id"]
+            if sec.get("tipo") == "pubs":
+                rot = sec.get("titulo") or {"pt": "Publicação", "en": "Publication"}
+                resumo, por = it.get("ref", ""), it.get("autores", "")
+            else:
+                rot = it.get("rotulo") or sec.get("titulo") or pagina["titulo"]
+                resumo, por = it.get("texto", ""), it.get("autores", it.get("por", ""))
+            cartoes.append({"pagina": pagina, "i": i, "item": it, "href": href, "rot": rot,
+                            "titulo": it["titulo"], "resumo": resumo, "por": por,
+                            "figura": it.get("figura", figs[len(cartoes) % 2])})
+    return cartoes
+
+
+def render_cartao(c, grande=False):
+    destino = ' target="_blank" rel="noopener"' if c["href"].startswith("http") else ""
+    estado = ""
+    if c["item"].get("estado"):
+        estado = f' · <span class="muted">{T(c["item"]["estado"][0])}</span>'
+    por = f'<p class="por">{T(c["por"])}</p>' if c["por"] else ""
+    resumo = f'<p class="resumo">{T(c["resumo"])}</p>' if c["resumo"] else ""
+    return f'''<a class="cartao" href="{c["href"]}"{destino}>
+  <div class="thumb">{miniatura(c["figura"], grande)}</div>
+  <p class="rot">{T(c["rot"])}{estado}</p>
+  <h3>{T(c["titulo"])}</h3>
+  {resumo}{por}
+</a>'''
+
+
+def escolher_destaques(por_pagina):
+    todos = [c for cs in por_pagina for c in cs]
+    if not todos:
+        return None, []
+    dest = None
+    conf = globals().get("DESTAQUE")
+    if conf:
+        for cs in por_pagina:
+            if cs and cs[0]["pagina"]["id"] == conf.get("pagina"):
+                dest = cs[min(conf.get("item", 0), len(cs) - 1)]
+    if dest is None:
+        dest = next((c for c in todos if c["item"].get("subpagina")), todos[0])
+    laterais = []
+    for cs in por_pagina:                       # um de cada outra página
+        for c in cs:
+            if c is not dest and c["pagina"] is not dest["pagina"]:
+                laterais.append(c)
+                break
+        if len(laterais) == 2:
+            break
+    for c in todos:                             # completa, se faltar
+        if len(laterais) == 2:
+            break
+        if c is not dest and c not in laterais:
+            laterais.append(c)
+    return dest, laterais
+
+
 def render_topo():
-    return f'''<div class="topo"><div class="wrap">
-  <a class="marca" href="#inicio">{ICONE_ATOMO}<span>{T(SITE["titulo"])}</span></a>
-  <div class="topo-acoes">
-    <div class="idioma" role="group" aria-label="Idioma / Language">
-      <button type="button" data-lang="pt" aria-pressed="true"><span class="longo">Português</span><span class="curto">PT</span></button>
-      <button type="button" data-lang="en" aria-pressed="false"><span class="longo">English</span><span class="curto">EN</span></button>
+    secoes = "\n    ".join(f'<a href="#{p["id"]}">{T(p["titulo"])}</a>' for p in PAGINAS)
+    return f'''<header class="topo"><div class="wrap">
+  <div class="mast">
+    <div class="mast-esq">
+      <a class="pilula redondo" href="#inicio" aria-label="Buscar" data-aria-pt="Buscar" data-aria-en="Search">{ICONE_BUSCA}</a>
+      <div class="idioma" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
-    <button class="menu-btn" id="abrirMenu" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span class="rotulo-menu">Menu</span> {ICONE_PONTOS}</button>
+    <a class="marca" href="#inicio">{ICONE_ATOMO}<span>{T(SITE["titulo"])}</span></a>
+    <div class="mast-dir">
+      <button type="button" class="pilula" id="trocarTema">
+        <span class="so-escuro" style="display: contents">{ICONE_SOL}<span class="rotulo">{T(UI["tema_claro"])}</span></span>
+        <span class="so-claro" style="display: contents">{ICONE_LUA}<span class="rotulo">{T(UI["tema_escuro"])}</span></span>
+      </button>
+      <button type="button" class="pilula" id="abrirMenu" aria-expanded="false" aria-controls="menu"><span class="rotulo">{T(UI["menu"])}</span>{ICONE_PONTOS}</button>
+    </div>
   </div>
-</div></div>'''
+  <nav class="secoes" aria-label="Seções">
+    {secoes}
+    <a href="#contato">{T(UI["contato"])}</a>
+  </nav>
+</div></header>'''
 
 
 def render_menu():
@@ -898,63 +1138,72 @@ def render_menu():
 </aside>'''
 
 
-def render_cabecalho():
-    cm = figura_materia_condensada() if FIGURAS["materia_condensada"] else ""
-    astro = figura_astrofisica() if FIGURAS["astrofisica"] else ""
-    sem = "" if (cm or astro) else " sem-figuras"
-    return f'''<header class="hero-wrap">
-  <div class="hero{sem}">
+def render_faixa():
+    cm = f'<div class="faixa-fig">{figura_materia_condensada()}</div>' if FIGURAS.get("materia_condensada", True) else ""
+    astro = f'<div class="faixa-fig">{figura_astrofisica()}</div>' if FIGURAS.get("astrofisica", True) else ""
+    atomo = figura_atomo() if FIGURAS.get("atomo", True) else ""
+    onda = figura_onda() if FIGURAS.get("onda", True) else ""
+    return f'''<section class="faixa" aria-label="Apresentação">
+  <div class="wrap faixa-grade">
     {cm}
-    <div class="header-content">
-      {figura_atomo() if FIGURAS["atomo"] else ""}
-      <p class="header-label">{T(SITE["rotulo"])}</p>
-      <h1 class="site-title">{T(SITE["titulo"])}</h1>
-      <p class="header-authors">{nomes_autores()}</p>
-      <p class="header-inst">{T(SITE["universidade"])} · {T(SITE["programa"])}</p>
+    <div class="faixa-texto">
+      {atomo}
+      <p class="rot">{T(SITE["rotulo"])}</p>
+      <p class="apres">{T(SOBRE["destaque"])}</p>
+      <p class="inst">{T(SITE["programa"])} · {T(SITE["universidade"])}</p>
     </div>
     {astro}
   </div>
-  {figura_onda() if FIGURAS["onda"] else ""}
-</header>'''
+  {onda}
+</section>'''
 
 
 def render_inicio():
-    paragrafos = "\n      ".join(f"<p>{T(p)}</p>" for p in SOBRE["paragrafos"])
-    autores = "\n        ".join(
-        f'''<div class="autor"><div class="foto">{a["inicial"]}</div><div>
-          <h3>{T(a["nome"])}</h3><p>{T(a["descricao"])}</p><p class="links">{links_perfil(a)}</p></div></div>'''
-        for a in AUTORES)
+    por_pagina = [cartoes_da_pagina(i, p) for i, p in enumerate(PAGINAS)]
+    dest, laterais = escolher_destaques(por_pagina)
+
+    def com_area(c, html):
+        return f'<div {estilo_area(c["i"], c["pagina"])}>{html}</div>'
+
+    esq = "\n".join(com_area(c, render_cartao(c)) for c in laterais)
+    meio = com_area(dest, render_cartao(dest, grande=True)) if dest else ""
     novidades = []
     for data, texto, link in NOVIDADES:
-        extra = f' <a href="{link[1]}">{T(link[0])}</a>' if link else ""
+        extra = f' <a href="{link[1]}" style="color: var(--link)">{T(link[0])}</a>' if link else ""
         novidades.append(f"<li><time>{T(data)}</time><p>{T(texto)}{extra}</p></li>")
-    areas = "\n      ".join(
-        f'<li><a href="#{p["id"]}"><strong>{T(p["titulo"])}</strong><span>{T(p.get("resumo_inicio", ""))}</span></a></li>'
-        for p in PAGINAS)
+
+    blocos = []
+    for i, (p, cs) in enumerate(zip(PAGINAS, por_pagina)):
+        cs = [c for c in cs if c is not dest][:3]
+        if not cs:
+            continue
+        cards = "\n".join(render_cartao(c) for c in cs)
+        blocos.append(f'''<section class="wrap bloco" id="bloco-{p["id"]}"><div {estilo_area(i, p)}>
+  <div class="bloco-topo"><h2>{T(p["titulo"])}</h2><a href="#{p["id"]}">{T(UI["ver_tudo"])} →</a></div>
+  <div class="grade">{cards}</div>
+</div></section>''')
+
+    paragrafos = "".join(f'<p class="txt">{T(x)}</p>' for x in SOBRE.get("paragrafos", []))
+    autores = "\n".join(
+        f'''<div class="autor"><div class="foto" aria-hidden="true">{iniciais(a)}</div>
+      <h3>{T(a["nome"])}</h3><p>{T(a.get("descricao", ""))}</p><p class="links">{links_perfil(a)}</p></div>'''
+        for a in AUTORES)
     return f'''<section class="view" data-view="inicio">
-  <div class="wrap inicio-grade">
-    <div class="sobre">
-      <h2>{T(SOBRE["titulo"])}</h2>
-      <p class="lead">{T(SOBRE["destaque"])}</p>
-      {paragrafos}
-      <div class="autores">
-        {autores}
-      </div>
-    </div>
-    <aside class="novidades" aria-labelledby="tit-novidades">
-      <h2 id="tit-novidades">{T(UI["novidades"])}</h2>
-      <p class="sub">{T(UI["novidades_sub"])}</p>
-      <ol class="feed">
-        {"".join(novidades)}
-      </ol>
-    </aside>
-  </div>
-  <div class="wrap comece">
-    <h2>{T(UI["comece"])}</h2>
-    <ul class="areas">
-      {areas}
-    </ul>
-  </div>
+{render_faixa()}
+<div class="wrap tres">
+  <div class="col-esq">{esq}</div>
+  <div class="col-meio">{meio}</div>
+  <aside class="col-dir" aria-labelledby="tit-novidades">
+    <h2 id="tit-novidades" style="font-size: 24px">{T(UI["novidades"])}</h2>
+    <ol class="feed">{"".join(novidades)}</ol>
+  </aside>
+</div>
+{"".join(blocos)}
+<section class="sobre"><div class="wrap">
+  <h2>{T(UI["sobre"])}</h2>
+  {paragrafos}
+  <div class="autores">{autores}</div>
+</div></section>
 </section>'''
 
 
@@ -987,28 +1236,23 @@ def render_secao(secao):
     return f'{titulo}\n    <ul class="lista">\n      ' + "\n      ".join(itens) + "\n    </ul>"
 
 
-def render_pagina(pagina_id, titulo, introducao, corpo):
-    return f'''<section class="view" data-view="{pagina_id}">
+def render_pagina(pagina_id, titulo, introducao, corpo, area="", pai=None):
+    migalha = f'<a href="#inicio">{T(UI["inicio"])}</a>'
+    if pai:
+        migalha += f' / <a href="#{pai["id"]}">{T(pai["titulo"])}</a>'
+    data_pai = f' data-pai="{pai["id"]}"' if pai else ""
+    return f'''<section class="view" data-view="{pagina_id}"{data_pai}>
+<div {area or 'class="area" style="--a-esc: var(--ink); --a-cla: var(--ink)"'}>
   <div class="pag-topo"><div class="wrap">
-    <p class="migalha"><a href="#inicio">{T(UI["inicio"])}</a> / {T(titulo)}</p>
-    <h1>{T(titulo)}</h1>
+    <p class="migalha">{migalha}</p>
+    <h1>{titulo}</h1>
     <p class="lead">{T(introducao)}</p>
   </div></div>
   <div class="wrap pag-corpo">
     {corpo}
   </div>
+</div>
 </section>'''
-
-
-def coletar_subpaginas():
-    """Acha todos os itens com 'subpagina' → lista de (página-mãe, item)."""
-    achados = []
-    for p in PAGINAS:
-        for sec in p["secoes"]:
-            for it in sec.get("itens", []):
-                if it.get("subpagina"):
-                    achados.append((p, it))
-    return achados
 
 
 def render_bloco(b):
@@ -1024,20 +1268,13 @@ def render_bloco(b):
 
 def render_subpagina(mae, item):
     sub = item["subpagina"]
+    i = PAGINAS.index(mae)
     titulo = sub.get("titulo", item["titulo"])
     intro = sub.get("introducao", item.get("texto", ""))
     corpo = "\n    ".join(render_bloco(b) for b in sub.get("conteudo", []))
-    return f'''<section class="view" data-view="{sub["id"]}" data-pai="{mae["id"]}">
-  <div class="pag-topo"><div class="wrap">
-    <p class="migalha"><a href="#inicio">{T(UI["inicio"])}</a> / <a href="#{mae["id"]}">{T(mae["titulo"])}</a> / {T(titulo)}</p>
-    <h1>{T(titulo)}{selo(item.get("estado"))}</h1>
-    <p class="lead">{T(intro)}</p>
-  </div></div>
-  <div class="wrap pag-corpo">
-    {corpo}
-    <p class="voltar"><a href="#{mae["id"]}">← {T(UI["voltar"])} {T(mae["titulo"])}</a></p>
-  </div>
-</section>'''
+    corpo += f'\n    <p class="voltar"><a href="#{mae["id"]}">← {T(UI["voltar"])} {T(mae["titulo"])}</a></p>'
+    return render_pagina(sub["id"], T(titulo) + selo(item.get("estado")), intro, corpo,
+                         area=estilo_area(i, mae), pai=mae)
 
 
 def render_contato():
@@ -1049,36 +1286,41 @@ def render_contato():
             partes.append(perfil)
         cards.append(f'''<div class="contato-card"><h2>{T(a["nome"])}</h2><p class="email">{a["email"]}</p>
         <p>{" · ".join(partes)}</p></div>''')
-    return render_pagina("contato", UI["contato"], CONTATO["introducao"],
+    intro = globals().get("CONTATO", {}).get("introducao", "")
+    return render_pagina("contato", T(UI["contato"]), intro,
                          '<div class="contato-grade">\n      ' + "\n      ".join(cards) + "\n    </div>")
 
 
 def gerar_html():
     paginas = "\n\n".join(
-        render_pagina(p["id"], p["titulo"], p.get("introducao", ""),
-                      "\n    ".join(render_secao(s) for s in p["secoes"]))
-        for p in PAGINAS)
+        render_pagina(p["id"], T(p["titulo"]), p.get("introducao", ""),
+                      "\n    ".join(render_secao(s) for s in p["secoes"]), area=estilo_area(i, p))
+        for i, p in enumerate(PAGINAS))
     paginas += "\n\n" + "\n\n".join(render_subpagina(m, it) for m, it in coletar_subpaginas())
     titulos = {"pt": texto_puro(SITE["titulo_aba_navegador"], "pt"),
                "en": texto_puro(SITE["titulo_aba_navegador"], "en")}
     js = JS % {"titulos": json.dumps(titulos, ensure_ascii=False),
                "padrao": json.dumps(SITE.get("idioma_padrao", "navegador"))}
+    tema = "claro" if SITE.get("tema_padrao") == "claro" else "escuro"
+    cores = {"grad_inicio": "#3A1070", "grad_fim": "#1A3A8C", "fundo": "#FFFFFF", "fundo_suave": "#F6F3FD",
+             "texto": "#1B1530", "texto_suave": "#5E5478", "borda": "#E6E0F5", "roxo_medio": "#6B35C0", **CORES}
+    rodape_links = "\n    ".join(f'<a href="#{p["id"]}">{T(p["titulo"])}</a>' for p in PAGINAS)
     return f'''<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="{tema}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{titulos["pt"]}</title>
+<script>try {{ var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; }} catch (e) {{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<!-- Gerado por gerar_site.py — para mudar o conteúdo, edite o script e rode de novo. -->
-<style>{CSS % CORES}{CSS_IDIOMA}</style>
+<!-- Gerado por {Path(__file__).name} — para mudar o conteúdo, edite o script e rode de novo. -->
+<style>{CSS % cores}</style>
 </head>
 <body data-view="inicio">
 {render_topo()}
 {render_menu()}
-{render_cabecalho()}
 <main>
 {render_inicio()}
 
@@ -1087,8 +1329,12 @@ def gerar_html():
 {render_contato()}
 </main>
 <footer><div class="wrap">
-  <p>{nomes_autores()} · {T(SITE["universidade"])} · {SITE["ano"]}</p>
-  <nav aria-label="Footer"><a href="#inicio">{T(UI["inicio"])}</a><a href="#contato">{T(UI["contato"])}</a></nav>
+  <p class="nome">{T(SITE["titulo"])}</p>
+  <nav aria-label="Rodapé">
+    {rodape_links}
+    <a href="#contato">{T(UI["contato"])}</a>
+  </nav>
+  <p class="lic">{nomes_autores()} · {T(SITE["universidade"])} · {SITE["ano"]}</p>
 </div></footer>
 <script>{js}</script>
 </body>
